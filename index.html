@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>✦ ZYAPLE — Space Portfolio</title>
+
+  <!-- Google Font Rajdhani -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+  <style>
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #05080f;
+      --bg-card: rgba(255, 255, 255, 0.025);
+      --bg-card-hover: rgba(255, 255, 255, 0.05);
+      --border-subtle: rgba(100, 180, 255, 0.06);
+      --border-hover: rgba(100, 180, 255, 0.12);
+      --text-primary: #e8f0ff;
+      --text-secondary: #8ab4e8;
+      --text-muted: #3a5a7a;
+      --accent: #4a9eff;
+      --accent-light: #80c8ff;
+      --accent-glow: rgba(74, 158, 255, 0.1);
+      --accent-purple: #7c5cbf;
+      --spotify-green: #1db954;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --transition: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ============================================================
+       STARFIELD
+    ============================================================ */
+    .stars-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--duration) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.15; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* ============================================================
+       TOP NAV
+    ============================================================ */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 12px 20px;
+      background: rgba(5, 8, 15, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(74, 158, 255, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .top-nav .logo {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.5px;
+    }
+    .top-nav .logo i {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+    .top-nav .logo span {
+      background: linear-gradient(135deg, #fff 30%, var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .top-nav .status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.55rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .top-nav .status .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #27c93f;
+      display: inline-block;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.7); }
+    }
+
+    /* ============================================================
+       APP WRAPPER
+    ============================================================ */
+    .app-wrapper {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ============================================================
+       PAGES — SLIDE TRANSITION
+    ============================================================ */
+    .page {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 72px 24px 80px;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96) translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease, visibility 0.6s;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 2;
+    }
+    .page.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+      z-index: 5;
+    }
+
+    /* ============================================================
+       NAVIGATION SVG BUTTONS
+    ============================================================ */
+    .nav-arrows {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .nav-arrow {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(74, 158, 255, 0.04);
+      border: 1px solid rgba(74, 158, 255, 0.06);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      backdrop-filter: blur(8px);
+      padding: 0;
+    }
+    .nav-arrow:hover {
+      background: rgba(74, 158, 255, 0.1);
+      border-color: var(--accent);
+      transform: scale(1.1);
+    }
+    .nav-arrow:active {
+      transform: scale(0.9);
+    }
+    .nav-arrow svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: var(--transition);
+    }
+    .nav-arrow:hover svg {
+      stroke: var(--accent-light);
+    }
+    .nav-arrow.up svg {
+      transform: rotate(-90deg);
+    }
+    .nav-arrow.down svg {
+      transform: rotate(90deg);
+    }
+
+    @media (max-width: 480px) {
+      .nav-arrows { right: 6px; gap: 8px; }
+      .nav-arrow { width: 34px; height: 34px; }
+      .nav-arrow svg { width: 15px; height: 15px; }
+    }
+
+    /* ============================================================
+       UTILITY
+    ============================================================ */
+    .section-tag {
+      display: inline-block;
+      font-weight: 600;
+      letter-spacing: 2px;
+      font-size: 0.55rem;
+      color: var(--accent-light);
+      border: 1px solid rgba(74, 158, 255, 0.08);
+      padding: 3px 14px;
+      border-radius: 40px;
+      text-transform: uppercase;
+      background: rgba(74, 158, 255, 0.03);
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 2px;
+    }
+    .section-title span {
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-sub {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      font-weight: 400;
+      opacity: 0.7;
+    }
+
+    /* ============================================================
+       PAGE 0 — SPACE ADVENTURE (CANVAS)
+    ============================================================ */
+    #page-adventure {
+      padding: 0;
+      justify-content: flex-start;
+      background: radial-gradient(ellipse at 50% 50%, rgba(10, 20, 50, 0.4), var(--bg-primary) 90%);
+      overflow: hidden;
+    }
+
+    .adventure-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: transparent;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .game-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 80px 20px 100px;
+    }
+
+    .game-header {
+      text-align: center;
+      pointer-events: none;
+    }
+    .game-header .title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #fff, var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 60px var(--accent-glow);
+    }
+    .game-header .subtitle {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      opacity: 0.5;
+      letter-spacing: 6px;
+      margin-top: 2px;
+    }
+
+    .game-score {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 0 30px var(--accent-glow);
+      background: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(8px);
+      padding: 5px 16px;
+      border-radius: 40px;
+      border: 1px solid rgba(74, 158, 255, 0.03);
+      display: inline-block;
+      margin: 0 auto;
+    }
+    .game-score span {
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .game-controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      pointer-events: auto;
+    }
+    .game-btn {
+      background: rgba(74, 158, 255, 0.04);
+      border: 1px solid rgba(74, 158, 255, 0.06);
+      border-radius: 40px;
+      padding: 7px 18px;
+      font-size: 0.55rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      pointer-events: auto;
+      font-family: 'Rajdhani', sans-serif;
+    }
+    .game-btn:hover {
+      background: rgba(74, 158, 255, 0.08);
+      border-color: var(--accent);
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    /* ============================================================
+       PAGE 1 — PROFILE
+    ============================================================ */
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(74, 158, 255, 0.04);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(4px);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -30%;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(74, 158, 255, 0.03), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .profile-card:hover {
+      border-color: rgba(74, 158, 255, 0.08);
+      background: var(--bg-card-hover);
+    }
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 0 40px var(--accent-glow);
+      position: relative;
+    }
+    .profile-avatar::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-purple), transparent 60%);
+      opacity: 0.2;
+      z-index: -1;
+      animation: spin-slow 10s linear infinite;
+    }
+    @keyframes spin-slow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .profile-info h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .profile-info .badge {
+      display: inline-block;
+      background: rgba(74, 158, 255, 0.05);
+      color: var(--accent-light);
+      font-size: 0.45rem;
+      font-weight: 700;
+      padding: 1px 10px;
+      border-radius: 40px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border: 1px solid rgba(74, 158, 255, 0.04);
+    }
+    .profile-info p {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+    .profile-info p i {
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stats-grid .stat {
+      background: var(--bg-card);
+      border: 1px solid rgba(74, 158, 255, 0.03);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .stats-grid .stat:hover {
+      border-color: rgba(74, 158, 255, 0.06);
+      background: var(--bg-card-hover);
+    }
+    .stats-grid .stat .num {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .stats-grid .stat .label {
+      font-size: 0.5rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    .bio-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(74, 158, 255, 0.03);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      backdrop-filter: blur(4px);
+    }
+    .bio-box p {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+    .bio-box p i {
+      color: var(--accent);
+      margin-right: 6px;
+      opacity: 0.5;
+    }
+
+    /* ============================================================
+       PAGE 2 — STORY
+    ============================================================ */
+    .story-text {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+    .story-text strong {
+      color: var(--text-primary);
+    }
+    .story-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .story-highlights span {
+      background: rgba(74, 158, 255, 0.03);
+      border: 1px solid rgba(74, 158, 255, 0.04);
+      border-radius: 40px;
+      padding: 2px 12px;
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .story-highlights span:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .story-highlights span i {
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .timeline {
+      background: var(--bg-card);
+      border: 1px solid rgba(74, 158, 255, 0.03);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .timeline .item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(74, 158, 255, 0.02);
+    }
+    .timeline .item:last-child {
+      border-bottom: none;
+    }
+    .timeline .item .year {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.65rem;
+      min-width: 34px;
+      letter-spacing: 0.5px;
+    }
+    .timeline .item .desc {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+    }
+    .timeline .item .dot-timeline {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      opacity: 0.4;
+    }
+
+    /* ============================================================
+       PAGE 3 — SKILLS
+    ============================================================ */
+    .skill-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .skill-chip {
+      background: rgba(74, 158, 255, 0.03);
+      border: 1px solid rgba(74, 158, 255, 0.04);
+      padding: 5px 12px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: default;
+    }
+    .skill-chip i {
+      color: var(--accent);
+      font-size: 0.75rem;
+    }
+    .skill-chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(74, 158, 255, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .skill-bars {
+      background: var(--bg-card);
+      border: 1px solid rgba(74, 158, 255, 0.03);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .skill-bars .bar-item {
+      margin-bottom: 8px;
+    }
+    .skill-bars .bar-item:last-child {
+      margin-bottom: 0;
+    }
+    .skill-bars .bar-item .label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    .skill-bars .bar-item .label span:last-child {
+      color: var(--accent-light);
+      font-weight: 700;
+    }
+    .skill-bars .bar-item .track {
+      width: 100%;
+      height: 3px;
+      background: rgba(74, 158, 255, 0.04);
+      border-radius: 4px;
+      margin-top: 3px;
+      overflow: hidden;
+    }
+    .skill-bars .bar-item .track .fill {
+      height: 3px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      box-shadow: 0 0 16px var(--accent-glow);
+      transition: width 1.2s ease;
+    }
+
+    /* ============================================================
+       PAGE 4 — PROJECTS
+    ============================================================ */
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(74, 158, 255, 0.03);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: default;
+      transition: var(--transition);
+    }
+    .project-card:hover {
+      border-color: rgba(74, 158, 255, 0.06);
+      background: var(--bg-card-hover);
+      transform: translateX(4px);
+    }
+    .project-card .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: rgba(74, 158, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .project-card:hover .icon {
+      background: rgba(74, 158, 255, 0.06);
+      transform: scale(1.05);
+    }
+    .project-card .info {
+      flex: 1;
+      min-width: 0;
+    }
+    .project-card .info h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+    .project-card .info .tag {
+      font-size: 0.45rem;
+      color: var(--accent-light);
+      background: rgba(74, 158, 255, 0.04);
+      padding: 1px 8px;
+      border-radius: 40px;
+      display: inline-block;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .project-card .info p {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      opacity: 0.7;
+    }
+    .project-card .arrow {
+      color: var(--text-muted);
+      transition: var(--transition);
+      font-size: 0.75rem;
+    }
+    .project-card:hover .arrow {
+      color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    /* ============================================================
+       PAGE 5 — CONTACT
+    ============================================================ */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .contact-btn {
+      background: var(--bg-card);
+      border: 1px solid rgba(74, 158, 255, 0.03);
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+      text-align: center;
+      transition: var(--transition);
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .contact-btn i {
+      display: block;
+      font-size: 1.3rem;
+      color: var(--accent);
+      margin-bottom: 3px;
+      transition: var(--transition);
+    }
+    .contact-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+      color: #fff;
+    }
+    .contact-btn:hover i {
+      transform: scale(1.1);
+    }
+    .contact-btn.span2 {
+      grid-column: span 2;
+    }
+
+    .availability {
+      background: var(--bg-card);
+      border: 1px solid rgba(74, 158, 255, 0.03);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      backdrop-filter: blur(4px);
+    }
+    .availability .dot-big {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #27c93f;
+      display: inline-block;
+      animation: pulse-dot 2s infinite;
+      flex-shrink: 0;
+    }
+    .availability .status-text {
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .availability .status-sub {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+    }
+
+    /* ============================================================
+       PAGE 6 — MUSIC (SPOTIFY SCRAPING + EMBED)
+    ============================================================ */
+    .now-playing {
+      background: linear-gradient(145deg, rgba(30, 215, 96, 0.05), rgba(30, 215, 96, 0.01));
+      border: 1px solid rgba(30, 215, 96, 0.08);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(4px);
+      transition: var(--transition);
+    }
+    .now-playing:hover {
+      border-color: rgba(30, 215, 96, 0.15);
+      background: linear-gradient(145deg, rgba(30, 215, 96, 0.08), rgba(30, 215, 96, 0.02));
+    }
+    .now-playing .cover {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--spotify-green), #1ed760);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #fff;
+      flex-shrink: 0;
+      animation: spin-slow 12s linear infinite;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .now-playing .cover.has-image {
+      background-size: cover;
+    }
+    .now-playing .cover.has-image i {
+      opacity: 0;
+    }
+    .now-playing .cover .overlay-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: var(--radius-sm);
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .now-playing:hover .cover .overlay-icon {
+      opacity: 1;
+    }
+    .now-playing .track {
+      flex: 1;
+      min-width: 0;
+    }
+    .now-playing .track h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .now-playing .track p {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      opacity: 0.7;
+    }
+    .now-playing .track .spotify-badge {
+      display: inline-block;
+      background: var(--spotify-green);
+      color: #000;
+      font-size: 0.45rem;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 40px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    .now-playing .bars {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .now-playing .bar {
+      width: 3px;
+      height: 18px;
+      background: var(--spotify-green);
+      border-radius: 4px;
+      animation: equalizer 0.8s ease-in-out infinite alternate;
+    }
+    .now-playing .bar:nth-child(2) { animation-delay: 0.2s; height: 12px; }
+    .now-playing .bar:nth-child(3) { animation-delay: 0.4s; height: 24px; }
+    @keyframes equalizer {
+      0% { height: 8px; opacity: 0.5; }
+      100% { height: 24px; opacity: 1; }
+    }
+
+    /* Spotify playlist tabs */
+    .spotify-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .spotify-tabs::-webkit-scrollbar { display: none; }
+    .spotify-tab {
+      flex-shrink: 0;
+      padding: 5px 14px;
+      border-radius: 40px;
+      border: 1px solid rgba(30, 215, 96, 0.08);
+      background: rgba(30, 215, 96, 0.02);
+      color: var(--text-muted);
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Rajdhani', sans-serif;
+    }
+    .spotify-tab.active, .spotify-tab:hover {
+      background: rgba(30, 215, 96, 0.1);
+      border-color: var(--spotify-green);
+      color: var(--spotify-green);
+    }
+
+    /* Spotify embed container */
+    .spotify-embed-wrap {
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(30, 215, 96, 0.06);
+      transition: var(--transition);
+    }
+    .spotify-embed-wrap:hover {
+      border-color: rgba(30, 215, 96, 0.12);
+    }
+    .spotify-embed-wrap iframe {
+      width: 100%;
+      height: 340px;
+      border: none;
+      display: block;
+      background: transparent;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (min-width: 480px) {
+      .top-nav {
+        border-radius: 0 0 20px 20px;
+        border-left: 1px solid rgba(74, 158, 255, 0.04);
+        border-right: 1px solid rgba(74, 158, 255, 0.04);
+        border-bottom: 1px solid rgba(74, 158, 255, 0.04);
+      }
+      .spotify-embed-wrap iframe {
+        height: 380px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .page { padding: 56px 14px 70px; }
+      .profile-card { flex-direction: column; text-align: center; padding: 16px 12px; }
+      .profile-info .badge { margin: 0 auto; }
+      .profile-avatar { width: 52px; height: 52px; font-size: 1.3rem; }
+      .section-title { font-size: 1.3rem; }
+      .contact-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .contact-btn { padding: 8px 6px; font-size: 0.65rem; }
+      .contact-btn i { font-size: 1.1rem; }
+      .stats-grid .stat .num { font-size: 1.1rem; }
+      .game-header .title { font-size: 0.95rem; }
+      .game-score { font-size: 0.75rem; }
+      .nav-arrows { right: 4px; gap: 6px; }
+      .nav-arrow { width: 30px; height: 30px; }
+      .nav-arrow svg { width: 13px; height: 13px; }
+      .spotify-embed-wrap iframe { height: 280px; }
+    }
+
+    @media (min-height: 800px) {
+      .page { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       STARFIELD
+  ============================================================ -->
+  <div class="stars-container" id="starfield"></div>
+
+  <!-- ============================================================
+       TOP NAV
+  ============================================================ -->
+  <nav class="top-nav" id="topNav">
+    <a href="#" class="logo">
+      <i class="fas fa-rocket"></i>
+      <span>ZYAPLE</span>
+    </a>
+    <div class="status">
+      <span class="dot"></span>
+      <span>ACTIVE</span>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       NAVIGATION SVG BUTTONS
+  ============================================================ -->
+  <div class="nav-arrows" id="navArrows">
+    <button class="nav-arrow up" id="navUp" title="Previous page">
+      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="nav-arrow down" id="navDown" title="Next page">
+      <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+  </div>
+
+  <!-- ============================================================
+       APP WRAPPER
+  ============================================================ -->
+  <div class="app-wrapper" id="appWrapper">
+
+    <!-- PAGE 0 — SPACE ADVENTURE -->
+    <section class="page active" id="page-adventure">
+      <div class="adventure-container">
+        <canvas id="gameCanvas"></canvas>
+        <div class="game-overlay">
+          <div class="game-header">
+            <div class="title">Space Mission</div>
+            <div class="subtitle">— avoid meteors —</div>
+          </div>
+          <div style="display:flex;justify-content:center;pointer-events:none;">
+            <div class="game-score">Score <span id="scoreDisplay">0</span></div>
+          </div>
+          <div class="game-controls">
+            <button class="game-btn" id="gameRestartBtn"><i class="fas fa-redo"></i> Restart</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 1 — PROFILE -->
+    <section class="page" id="page-profile">
+      <div class="profile-card">
+        <div class="profile-avatar">Z</div>
+        <div class="profile-info">
+          <h1>Zyaple</h1>
+          <span class="badge">Space Architect</span>
+          <p><i class="fas fa-rocket"></i> Building digital galaxies</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="num">50+</div><div class="label">Missions</div></div>
+        <div class="stat"><div class="num">99%</div><div class="label">Success</div></div>
+        <div class="stat"><div class="num">4.9★</div><div class="label">Rating</div></div>
+      </div>
+
+      <div class="bio-box">
+        <p>
+          <i class="fas fa-quote-left"></i>
+          I navigate the cosmos of code. Full-stack engineer · System architect · Explorer of the digital universe.
+        </p>
+      </div>
+    </section>
+
+    <!-- PAGE 2 — STORY -->
+    <section class="page" id="page-story">
+      <span class="section-tag">Mission Log</span>
+      <h2 class="section-title">The <span>odyssey</span></h2>
+      <p class="section-sub">From ground control to the stars — 8 years of exploration.</p>
+
+      <div class="story-text">
+        <p>
+          I launched my journey as a self-taught explorer, building scripts and small
+          satellites. Over the years, I evolved into a <strong>full-stack engineer</strong>
+          and <strong>system architect</strong> who designs scalable, secure, and
+          maintainable systems across the galaxy.
+        </p>
+        <p style="margin-top:8px;">
+          Today, I navigate with <strong>Node.js, Python, Go, Rust, Flutter</strong>,
+          and cloud-native technologies. My mission: turn complexity into clarity.
+        </p>
+      </div>
+
+      <div class="story-highlights">
+        <span><i class="fas fa-calendar-alt"></i> 8+ years</span>
+        <span><i class="fas fa-folder"></i> 50+ missions</span>
+        <span><i class="fas fa-code-branch"></i> Open source</span>
+        <span><i class="fas fa-cloud"></i> Cloud native</span>
+        <span><i class="fas fa-shield-alt"></i> Security first</span>
+      </div>
+
+      <div class="timeline">
+        <div class="item"><span class="dot-timeline"></span><span class="year">2018</span><span class="desc">Launch · JavaScript</span></div>
+        <div class="item"><span class="dot-timeline"></span><span class="year">2020</span><span class="desc">Full-stack · Node + React</span></div>
+        <div class="item"><span class="dot-timeline"></span><span class="year">2022</span><span class="desc">Cloud · AWS · Kubernetes</span></div>
+        <div class="item"><span class="dot-timeline"></span><span class="year">2024</span><span class="desc">Architect · AI/ML · Flutter</span></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 — SKILLS -->
+    <section class="page" id="page-skills">
+      <span class="section-tag">Tech Arsenal</span>
+      <h2 class="section-title">Galactic <span>tech</span></h2>
+      <p class="section-sub">Tools I wield across the universe.</p>
+
+      <div class="skill-chips">
+        <span class="skill-chip"><i class="fab fa-node"></i> Node.js</span>
+        <span class="skill-chip"><i class="fab fa-python"></i> Python</span>
+        <span class="skill-chip"><i class="fab fa-golang"></i> Go</span>
+        <span class="skill-chip"><i class="fas fa-cog"></i> Rust</span>
+        <span class="skill-chip"><i class="fab fa-java"></i> Java</span>
+        <span class="skill-chip"><i class="fas fa-mobile-alt"></i> Flutter</span>
+        <span class="skill-chip"><i class="fas fa-cloud"></i> AWS/GCP</span>
+        <span class="skill-chip"><i class="fas fa-cube"></i> Kubernetes</span>
+        <span class="skill-chip"><i class="fas fa-database"></i> PostgreSQL</span>
+        <span class="skill-chip"><i class="fas fa-shield-alt"></i> Security</span>
+        <span class="skill-chip"><i class="fas fa-robot"></i> AI/ML</span>
+        <span class="skill-chip"><i class="fas fa-code-branch"></i> CI/CD</span>
+        <span class="skill-chip"><i class="fas fa-docker"></i> Docker</span>
+        <span class="skill-chip"><i class="fas fa-fire"></i> Redis</span>
+      </div>
+
+      <div class="skill-bars">
+        <div class="bar-item">
+          <div class="label"><span>Backend</span><span>95%</span></div>
+          <div class="track"><div class="fill" style="width:95%;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="label"><span>Frontend</span><span>85%</span></div>
+          <div class="track"><div class="fill" style="width:85%;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="label"><span>Cloud / DevOps</span><span>90%</span></div>
+          <div class="track"><div class="fill" style="width:90%;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="label"><span>Mobile (Flutter)</span><span>80%</span></div>
+          <div class="track"><div class="fill" style="width:80%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 — PROJECTS -->
+    <section class="page" id="page-projects">
+      <span class="section-tag">Missions</span>
+      <h2 class="section-title">Featured <span>projects</span></h2>
+      <p class="section-sub">Real-world solutions I've launched.</p>
+
+      <div class="project-card">
+        <div class="icon"><i class="fas fa-chart-line"></i></div>
+        <div class="info">
+          <h4>Nexus Dashboard</h4>
+          <span class="tag">Full-stack</span>
+          <p>Real-time analytics · WebSocket + Redis</p>
+        </div>
+        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+      </div>
+
+      <div class="project-card">
+        <div class="icon"><i class="fas fa-mobile-alt"></i></div>
+        <div class="info">
+          <h4>Flutter Flow</h4>
+          <span class="tag">Mobile</span>
+          <p>Expense tracker · Biometric auth</p>
+        </div>
+        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+      </div>
+
+      <div class="project-card">
+        <div class="icon"><i class="fas fa-cubes"></i></div>
+        <div class="info">
+          <h4>K8s Control</h4>
+          <span class="tag">DevOps</span>
+          <p>Auto-scaling · Prometheus metrics</p>
+        </div>
+        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+      </div>
+
+      <div class="project-card">
+        <div class="icon"><i class="fas fa-robot"></i></div>
+        <div class="info">
+          <h4>AI Sentinel</h4>
+          <span class="tag">ML Ops</span>
+          <p>LLM deployment · Real-time monitoring</p>
+        </div>
+        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+      </div>
+
+      <div class="project-card">
+        <div class="icon"><i class="fas fa-lock"></i></div>
+        <div class="info">
+          <h4>Zero-Trust Auth</h4>
+          <span class="tag">Security</span>
+          <p>OAuth2 + JWT · Hardware MFA</p>
+        </div>
+        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+      </div>
+    </section>
+
+    <!-- PAGE 5 — CONTACT -->
+    <section class="page" id="page-contact">
+      <span class="section-tag">Hail</span>
+      <h2 class="section-title">Let's <span>connect</span></h2>
+      <p class="section-sub">Reach out — I'm always open to new missions.</p>
+
+      <div class="contact-grid">
+        <a href="mailto: alifalkahfi456@gmail.com" class="contact-btn">
+          <i class="fas fa-envelope"></i> Email
+        </a>
+        <a href="https://t.me/zyaple" class="contact-btn">
+          <i class="fas fa-telegram-plane"></i> Telegram
+        </a>
+        <a href="https://github.com/alifalkahfi456-dev" class="contact-btn">
+          <i class="fab fa-github"></i> GitHub
+        </a>
+        <a href="#" class="contact-btn">
+          <i class="fab fa-linkedin-in"></i> LinkedIn
+        </a>
+        <a href="#" class="contact-btn span2">
+          <i class="fas fa-calendar-check"></i> Book a Call
+        </a>
+      </div>
+
+      <div class="availability">
+        <span class="dot-big"></span>
+        <div>
+          <div class="status-text">Available for missions</div>
+          <div class="status-sub">Responds within 24 hours</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6 — MUSIC (SPOTIFY SCRAPING + EMBED) -->
+    <section class="page" id="page-music">
+      <span class="section-tag">Space Radio</span>
+      <h2 class="section-title">Now <span>playing</span></h2>
+      <p class="section-sub">Streaming from Spotify — live.</p>
+
+      <!-- Visual Now Playing -->
+      <div class="now-playing" id="spotifyNowPlaying">
+        <div class="cover" id="spotifyCover">
+          <i class="fab fa-spotify"></i>
+          <div class="overlay-icon"><i class="fas fa-play" style="font-size:0.8rem;"></i></div>
+        </div>
+        <div class="track">
+          <h4 id="spotifySong">Loading...</h4>
+          <p id="spotifyArtist">Spotify · Focus Playlist</p>
+          <span class="spotify-badge"><i class="fab fa-spotify"></i> Spotify</span>
+        </div>
+        <div class="bars">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </div>
+      </div>
+
+      <!-- Spotify Embed Player -->
+      <div class="spotify-tabs" id="spotifyTabs">
+        <button class="spotify-tab active" data-src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?utm_source=generator&theme=0">Focus Flow</button>
+        <button class="spotify-tab" data-src="https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO?utm_source=generator&theme=0">Deep Work</button>
+        <button class="spotify-tab" data-src="https://open.spotify.com/embed/playlist/37i9dQZF1DX7KNKjOK0n75?utm_source=generator&theme=0">Code &amp; Chill</button>
+        <button class="spotify-tab" data-src="https://open.spotify.com/embed/playlist/37i9dQZF1DX3Ogo9pFvBkY?utm_source=generator&theme=0">Jazz &amp; Rain</button>
+      </div>
+      <div class="spotify-embed-wrap">
+        <iframe
+          id="spotifyEmbed"
+          src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?utm_source=generator&theme=0"
+          width="100%"
+          height="340"
+          frameBorder="0"
+          allowfullscreen=""
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy">
+        </iframe>
+      </div>
+
+      <!-- Spotify Track List -->
+    </section>
+
+  </div><!-- end app-wrapper -->
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    (function() {
+      'use strict';
+
+      // ======== STARFIELD ========
+      const starfield = document.getElementById('starfield');
+      for (let i = 0; i < 120; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 3 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+        star.style.animationDelay = (Math.random() * 5) + 's';
+        star.style.opacity = Math.random() * 0.5 + 0.2;
+        starfield.appendChild(star);
+      }
+
+      // ======== PAGE NAVIGATION ========
+      const pages = document.querySelectorAll('.page');
+      let currentPage = 0;
+      const totalPages = pages.length;
+
+      function goToPage(index) {
+        if (index < 0) index = totalPages - 1;
+        if (index >= totalPages) index = 0;
+        pages.forEach((p, i) => {
+          p.classList.toggle('active', i === index);
+        });
+        currentPage = index;
+        if (currentPage === 0) {
+          setTimeout(() => canvas.focus(), 100);
+        }
+      }
+
+      document.getElementById('navUp').addEventListener('click', () => goToPage(currentPage - 1));
+      document.getElementById('navDown').addEventListener('click', () => goToPage(currentPage + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp') { e.preventDefault(); goToPage(currentPage - 1); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); goToPage(currentPage + 1); }
+      });
+
+      // ======== CANVAS GAME ========
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+
+      let W, H, rocket, meteors, particles, starsBg, score, gameOver, frame;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        W = canvas.width = rect.width;
+        H = canvas.height = rect.height;
+      }
+      window.addEventListener('resize', resize);
+
+      function init() {
+        resize();
+        rocket = {
+          x: W / 2,
+          y: H - 120,
+          w: 28,
+          h: 38,
+          speed: 5,
+          tilt: 0,
+          targetTilt: 0
+        };
+        meteors = [];
+        particles = [];
+        starsBg = [];
+        for (let i = 0; i < 40; i++) {
+          starsBg.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: Math.random() * 1.5 + 0.5,
+            speed: Math.random() * 0.4 + 0.1
+          });
+        }
+        score = 0;
+        gameOver = false;
+        frame = 0;
+        scoreDisplay.textContent = '0';
+      }
+
+      function spawnMeteor() {
+        const size = Math.random() * 22 + 12;
+        meteors.push({
+          x: Math.random() * (W - 50) + 25,
+          y: -size,
+          w: size,
+          h: size,
+          speed: Math.random() * 2.5 + 1.2,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.04,
+          color: `hsl(${Math.random() * 40 + 10}, 70%, ${Math.random() * 20 + 35}%)`,
+          trail: []
+        });
+      }
+
+      function spawnExplosion(x, y, count = 25) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 4 + 1;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1,
+            life: 1,
+            decay: Math.random() * 0.025 + 0.01,
+            size: Math.random() * 4 + 2,
+            color: `hsl(${Math.random() * 60 + 10}, 100%, ${Math.random() * 50 + 50}%)`
+          });
+        }
+      }
+
+      const keys = {};
+      document.addEventListener('keydown', e => { keys[e.code] = true; });
+      document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+      let touchX = null;
+      canvas.addEventListener('touchstart', e => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        touchX = touch.clientX - rect.left;
+      });
+      canvas.addEventListener('touchmove', e => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        touchX = touch.clientX - rect.left;
+      });
+      canvas.addEventListener('touchend', e => { e.preventDefault(); touchX = null; });
+
+      function update() {
+        if (gameOver) return;
+
+        if (keys['ArrowLeft'] || keys['KeyA']) {
+          rocket.x -= rocket.speed;
+          rocket.targetTilt = -0.25;
+        } else if (keys['ArrowRight'] || keys['KeyD']) {
+          rocket.x += rocket.speed;
+          rocket.targetTilt = 0.25;
+        } else {
+          rocket.targetTilt = 0;
+        }
+
+        if (touchX !== null) {
+          const diff = touchX - rocket.x;
+          if (Math.abs(diff) > 5) {
+            rocket.x += Math.sign(diff) * rocket.speed * 0.7;
+            rocket.targetTilt = Math.sign(diff) * 0.25;
+          } else {
+            rocket.targetTilt = 0;
+          }
+        }
+
+        rocket.x = Math.max(rocket.w / 2, Math.min(W - rocket.w / 2, rocket.x));
+        rocket.tilt += (rocket.targetTilt - rocket.tilt) * 0.1;
+
+        frame++;
+        if (frame % 30 === 0 && meteors.length < 12) spawnMeteor();
+
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.y += m.speed;
+          m.rotation += m.rotSpeed;
+          m.trail.push({ x: m.x, y: m.y });
+          if (m.trail.length > 5) m.trail.shift();
+
+          const dx = m.x - rocket.x;
+          const dy = m.y - rocket.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < (m.w / 2 + rocket.w / 2 - 4)) {
+            spawnExplosion(m.x, m.y, 30);
+            gameOver = true;
+            return;
+          }
+
+          if (m.y > H + 50) {
+            meteors.splice(i, 1);
+            score++;
+            scoreDisplay.textContent = score;
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.02;
+          p.life -= p.decay;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (const s of starsBg) {
+          s.y += s.speed;
+          if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (const s of starsBg) {
+          ctx.fillStyle = `rgba(255,255,255,${0.2 + Math.random() * 0.2})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const m of meteors) {
+          for (let i = 0; i < m.trail.length; i++) {
+            const t = m.trail[i];
+            const alpha = (i / m.trail.length) * 0.3;
+            ctx.fillStyle = `rgba(255,180,80,${alpha})`;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, m.w / 3 * (i / m.trail.length), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.rotation);
+          ctx.shadowColor = m.color;
+          ctx.shadowBlur = 15;
+          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, m.w / 2);
+          grad.addColorStop(0, '#fff5e0');
+          grad.addColorStop(0.3, m.color);
+          grad.addColorStop(1, 'rgba(80,30,0,0.7)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, m.w / 2, m.h / 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 20;
+          ctx.fillStyle = 'rgba(255,120,30,0.4)';
+          ctx.beginPath();
+          ctx.ellipse(-m.w / 2 - 8, 0, 12, m.h / 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(rocket.x, rocket.y);
+        ctx.rotate(rocket.tilt);
+
+        const grad = ctx.createRadialGradient(0, 18, 0, 0, 18, 28);
+        grad.addColorStop(0, 'rgba(100,200,255,0.5)');
+        grad.addColorStop(1, 'rgba(100,200,255,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 22, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowColor = 'rgba(74,158,255,0.2)';
+        ctx.shadowBlur = 15;
+        ctx.fillStyle = '#eef4ff';
+        ctx.beginPath();
+        ctx.moveTo(0, -rocket.h / 2);
+        ctx.quadraticCurveTo(rocket.w / 2 + 4, -5, rocket.w / 2, rocket.h / 2 - 4);
+        ctx.quadraticCurveTo(rocket.w / 4, rocket.h / 2 + 2, 0, rocket.h / 2 + 2);
+        ctx.quadraticCurveTo(-rocket.w / 4, rocket.h / 2 + 2, -rocket.w / 2, rocket.h / 2 - 4);
+        ctx.quadraticCurveTo(-rocket.w / 2 - 4, -5, 0, -rocket.h / 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = 'rgba(74,158,255,0.15)';
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 7, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(100,200,255,0.2)';
+        ctx.beginPath();
+        ctx.ellipse(2, -6, 3, 4, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(74,158,255,0.15)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-rocket.w / 3, 4);
+        ctx.lineTo(-rocket.w / 2 - 6, rocket.h / 3);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(rocket.w / 3, 4);
+        ctx.lineTo(rocket.w / 2 + 6, rocket.h / 3);
+        ctx.stroke();
+
+        ctx.restore();
+
+        for (const p of particles) {
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+
+        if (gameOver) {
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 2rem Rajdhani, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Mission Failed', W / 2, H / 2 - 20);
+          ctx.font = '1rem Rajdhani, sans-serif';
+          ctx.fillStyle = '#8ab4e8';
+          ctx.fillText('Score: ' + score, W / 2, H / 2 + 40);
+        }
+      }
+
+      function gameLoop() {
+        update();
+        draw();
+        requestAnimationFrame(gameLoop);
+      }
+
+      document.getElementById('gameRestartBtn').addEventListener('click', init);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === ' ' && document.activeElement?.tagName !== 'INPUT') {
+          e.preventDefault();
+          if (gameOver) init();
+        }
+      });
+
+      init();
+      gameLoop();
+
+      // ======== SPOTIFY SCRAPING (via API) ========
+      // Spotify Client Credentials — daftar di developer.spotify.com
+      // Isi dengan credentials lo sendiri
+      const SPOTIFY_CLIENT_ID = 'YOUR_CLIENT_ID'; // Ganti ini
+      const SPOTIFY_CLIENT_SECRET = 'YOUR_CLIENT_SECRET'; // Ganti ini
+      const SPOTIFY_REFRESH_TOKEN = 'YOUR_REFRESH_TOKEN'; // Ganti ini
+      let spotifyAccessToken = null;
+
+      async function refreshSpotifyToken() {
+        if (!SPOTIFY_CLIENT_ID || SPOTIFY_CLIENT_ID === 'YOUR_CLIENT_ID') {
+          // Fallback: tampilkan placeholder
+          document.getElementById('spotifySong').textContent = 'Connect Spotify';
+          document.getElementById('spotifyArtist').textContent = 'Set API credentials';
+          return null;
+        }
+        try {
+          const auth = btoa(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`);
+          const res = await fetch('https://accounts.spotify.com/api/token', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Basic ${auth}`,
+              'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `grant_type=refresh_token&refresh_token=${SPOTIFY_REFRESH_TOKEN}`
+          });
+          const data = await res.json();
+          spotifyAccessToken = data.access_token;
+          return spotifyAccessToken;
+        } catch (err) {
+          console.error('Spotify token error:', err);
+          return null;
+        }
+      }
+
+      async function getSpotifyNowPlaying() {
+        if (!spotifyAccessToken) {
+          await refreshSpotifyToken();
+        }
+        if (!spotifyAccessToken) {
+          // Fallback: tampilkan placeholder
+          document.getElementById('spotifySong').textContent = '⚡ Live Now';
+          document.getElementById('spotifyArtist').textContent = 'Spotify · Focus Playlist';
+          return;
+        }
+        try {
+          const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
+            headers: { 'Authorization': `Bearer ${spotifyAccessToken}` }
+          });
+          
+          if (res.status === 204) {
+            document.getElementById('spotifySong').textContent = 'Nothing playing';
+            document.getElementById('spotifyArtist').textContent = 'Press play on Spotify';
+            return;
+          }
+          
+          const data = await res.json();
+          if (data?.item) {
+            document.getElementById('spotifySong').textContent = data.item.name;
+            document.getElementById('spotifyArtist').textContent = data.item.artists[0].name;
+            const cover = document.getElementById('spotifyCover');
+            if (data.item.album.images[0]?.url) {
+              cover.style.backgroundImage = `url(${data.item.album.images[0].url})`;
+              cover.classList.add('has-image');
+            }
+          }
+        } catch (err) {
+          console.error('Spotify API error:', err);
+        }
+      }
+
+      // Poll every 5 seconds if credentials are set
+      if (SPOTIFY_CLIENT_ID && SPOTIFY_CLIENT_ID !== 'YOUR_CLIENT_ID') {
+        getSpotifyNowPlaying();
+        setInterval(getSpotifyNowPlaying, 5000);
+      } else {
+        // Fallback: tampilkan placeholder with music
+        document.getElementById('spotifySong').textContent = '⚡ Live Now';
+        document.getElementById('spotifyArtist').textContent = 'Spotify · Focus Playlist';
+        const cover = document.getElementById('spotifyCover');
+        cover.style.background = 'linear-gradient(135deg, #1db954, #1ed760)';
+        cover.classList.add('has-image');
+      }
+
+      // ======== SPOTIFY PLAYLIST TABS ========
+      const tabs = document.querySelectorAll('.spotify-tab');
+      const embedFrame = document.getElementById('spotifyEmbed');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          embedFrame.src = tab.dataset.src;
+        });
+      });
+
+      console.log('✦ ZYAPLE — Space Portfolio loaded.');
+      console.log('🎵 Spotify: ' + (SPOTIFY_CLIENT_ID && SPOTIFY_CLIENT_ID !== 'YOUR_CLIENT_ID' ? 'Connected' : 'Fallback mode'));
+    })();
+  </script>
+
+</body>
+</html>
